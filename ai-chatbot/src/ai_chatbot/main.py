@@ -1,7 +1,9 @@
 from fastapi import FastAPI
+from api.router import api
 
 
 app = FastAPI()
+app.include_router(api)
 
 
 
