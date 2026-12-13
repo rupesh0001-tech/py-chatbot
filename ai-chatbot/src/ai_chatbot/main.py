@@ -8,14 +8,21 @@ import uvicorn
 
 from api.router import api
 
+from classes.user_types import User
+from pwdlib import PasswordHash
+
+
 
 app = FastAPI()
 db = session()
+password_hash = PasswordHash.recommended()
 
 
 user.Base.metadata.create_all(bind=engine)
 app.include_router(api)
 
+
+db_user = user.User
 
 
 @app.get('/')
@@ -25,12 +32,48 @@ def root():
     }
 
 @app.post('/register')
-def register_user(data):
+async def register_user(data : User):
     # extract the data from var
-    email = data.get('email')
-    password = data.get('password')
-    name = 
+    email = data.email
+    password = data.password
+    name = data.name
 
+
+    # validate the data 
+    if not email or not password or not name:
+        raise ValueError("All fields are required")
+
+    # TODO: Add more validation as needed
+
+    # check if the user already exists
+    check_user = db.query(db_user).filter(db_user.email == email).first()
+
+    if check_user: 
+        raise ValueError("User already exists")
+
+    # hash the password 
+    hash_password = password_hash.hash(password)
+
+    # create a new user
+    new_user = db_user(
+        name=name,
+        email=email,
+        password_hash=hash_password
+    )
+    
+    # add the new user to the database  
+    db.add(new_user)
+    db.commit()
+
+    # return a success message
+    return {
+        'status' : 201,
+        'message' : 'User registered successfully'
+    }
+
+
+@app.post('/login')
+async def login_user(data : User)
 
 @app.get('/health')
 def health_check():
