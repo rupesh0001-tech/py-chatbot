@@ -8,7 +8,7 @@ import uvicorn
 
 from api.router import api
 
-from classes.user_types import User
+from classes.user_types import User, LoginUser
 from pwdlib import PasswordHash
 
 
@@ -73,7 +73,31 @@ async def register_user(data : User):
 
 
 @app.post('/login')
-async def login_user(data : User)
+async def login_user(data : LoginUser): 
+     # validate data 
+     email = data.email
+     password = data.password
+
+     if not email or not password: 
+         raise ValueError(' all fields required ')
+
+     # check if acc exists 
+     check_user : User = db.query(db_user).filter(db_user.email == email ) 
+
+     if not check_user: 
+         raise ValueError('wrong email or password ')
+
+     # validate the pass 
+     check_pass = password_hash.verify(password, check_user.password)
+
+     if not check_user: 
+         raise ValueError('wrong email or passwrod ')
+     
+     return { 
+         'status' : 200,
+        'message' : ' user logged in success',
+        'data' : check_user
+    }
 
 @app.get('/health')
 def health_check():
