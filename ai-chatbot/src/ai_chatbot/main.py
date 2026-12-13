@@ -1,5 +1,8 @@
 from pathlib import Path
 
+from dbs.db_session import engine, session
+from schemas import user
+
 from fastapi import FastAPI
 import uvicorn
 
@@ -7,6 +10,10 @@ from api.router import api
 
 
 app = FastAPI()
+db = session()
+
+
+user.Base.metadata.create_all(bind=engine)
 app.include_router(api)
 
 
@@ -16,6 +23,14 @@ def root():
     return {
         'message' : 'this is AI chatbot server'
     }
+
+@app.post('/register')
+def register_user(data):
+    # extract the data from var
+    email = data.get('email')
+    password = data.get('password')
+    name = 
+
 
 @app.get('/health')
 def health_check():
